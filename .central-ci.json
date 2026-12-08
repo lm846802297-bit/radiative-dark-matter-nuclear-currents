@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "profile": "python",
+  "timeout_minutes": 45,
+  "steps": [
+    {
+      "name": "Install pinned Python 3.12 validation dependencies",
+      "run": "set -euo pipefail\npython3.12 --version\npython3.12 -m pip install --user --disable-pip-version-check \"jsonschema[format]==4.26.0\" \"PyYAML==6.0.2\"\nmkdir -p ci-output\npython3.12 -m pip freeze > ci-output/central-python-environment.txt",
+      "timeout_minutes": 8
+    },
+    {
+      "name": "Fetch and verify the exact central standards revision",
+      "run": "set -euo pipefail\ncentral_sha=\"db503f0eb579bdbcac702e44237a6610c34690e7\"\ncentral_dir=\"$TMPDIR/central-standards\"\ngit init -q \"$central_dir\"\ngit -C \"$central_dir\" remote add origin https://github.com/lm846802297-bit/high-energy-theory-research.git\ngit -C \"$central_dir\" fetch --no-tags --depth=1 origin \"$central_sha\"\ngit -C \"$central_dir\" checkout --detach -q FETCH_HEAD\ntest \"$(git -C \"$central_dir\" rev-parse HEAD)\" = \"$central_sha\"\nprintf 'central_standards_sha=%s\\n' \"$central_sha\" > ci-output/central-standards-pin.txt",
+      "timeout_minutes": 5
+    },
+    {
+      "name": "Validate standards lock, provenance inventories, and native AFH checksums",
+      "run": "set -euo pipefail\npython3.12 schemas/validate_standards_adoption.py \\\n  --repo-root . \\\n  --central-root \"$TMPDIR/central-standards\" \\\n  --require-central-commit \\\n  --lock docs/standards-lock.yaml\n\npython3.12 tools/validate_provenance.py\n\n(cd benchmarks/vv_recovery && sha256sum --check SHA256SUMS.txt)\n(cd benchmarks/vv_recovery/source_snapshot && sha256sum --check SHA256SUMS.txt)\n(cd benchmarks/vv_recovery/source_references && sha256sum --check SHA256SUMS.txt)\n(cd nuclear/afh/data/native_v6_2026-11-22 && sha256sum --check SHA256SUMS.txt)\n(cd results/provenance && sha256sum --check VV_BASELINE_IMPORT_SHA256SUMS.txt)\n\npython3.12 -m json.tool benchmarks/vv_recovery/paper_fig3_vector_natural_xenon.json > /dev/null\npython3.12 -m json.tool results/provenance/VV_BASELINE_IMPORT_2026-11-23.json > /dev/null\npython3.12 -m json.tool research/chieft_u1b_vv/provenance/task_provenance.json > /dev/null\npython3.12 -m json.tool research/chieft_u1b_vv/provenance/validation_report.json > /dev/null\n\npython3.12 - <<'PY'\nimport json\nfrom pathlib import Path\nimport subprocess\nimport sys\n\nroot = Path.cwd().resolve()\ncentral = Path(__import__(\"os\").environ[\"TMPDIR\"]) / \"central-standards\"\nvalidator = root / \"schemas/validate_standards_adoption.py\"\nlock = root / \"docs/standards-lock.yaml\"\n\ndef validate(extra):\n    subprocess.run([\n        sys.executable, str(validator),\n        \"--repo-root\", str(root),\n        \"--central-root\", str(central),\n        \"--require-central-commit\",\n        \"--lock\", str(lock),\n        *extra,\n    ], cwd=root, check=True)\n\ntask_dir = root / \"docs/standards-provenance/tasks\"\nif task_dir.is_dir():\n    for task in sorted(task_dir.glob(\"*.json\")):\n        extra = [\"--task-provenance\", str(task)]\n        report = root / \"docs/standards-provenance/reports\" / task.name\n        if report.is_file():\n            extra.extend([\"--report\", str(report)])\n        validate(extra)\n\nignored = {\".git\", \".venv\", \"node_modules\", \"__pycache__\"}\nfor manifest_path in root.rglob(\"run_manifest.json\"):\n    if ignored.intersection(manifest_path.parts):\n        continue\n    try:\n        record = json.loads(manifest_path.read_text(encoding=\"utf-8\"))\n    except (OSError, json.JSONDecodeError):\n        continue\n    if record.get(\"extensions\", {}).get(\"standards_provenance\") is not None:\n        validate([\"--run-manifest\", str(manifest_path)])\n\nprint(\"Standards task/run provenance validation: PASS\")\nPY",
+      "timeout_minutes": 20
+    },
+    {
+      "name": "Validate RCRPS schemas and run VV baseline import tests",
+      "run": "set -euo pipefail\npython3.12 -m compileall -q schemas\npython3.12 - <<'PY'\nimport json\nfrom pathlib import Path\nfrom jsonschema import Draft202012Validator\n\nfor path in (\n    Path(\"schemas/research-result-record-v1.0.1.schema.json\"),\n    Path(\"schemas/standards-adoption-v1.0.0.schema.json\"),\n):\n    schema = json.loads(path.read_text(encoding=\"utf-8\"))\n    Draft202012Validator.check_schema(schema)\n    print(f\"PASS schema: {path}\")\nPY\npython3.12 -m unittest discover -s tests -p 'test_vv_baseline_import.py' -v",
+      "timeout_minutes": 10
+    }
+  ],
+  "artifacts": [
+    "ci-output/**"
+  ]
+}
