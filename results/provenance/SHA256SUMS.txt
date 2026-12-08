@@ -1,7 +1,7 @@
 # SHA-256 checksums for repository research documents and numerical/source records.
 # Includes the initial bootstrap files and the 2026-11-23 universal-vector VV audit addendum.
 # This checksum list does not hash itself.
-676a4347fd5d3f2d10e195909331e34d5551a79056eb8b62514e8f067e002d82  .github/workflows/research-docs-validation.yml
+7139dafb962be1f6f4d0627754b8cf9fef18f554db2afca169a3f0ecbed38a03  .github/workflows/research-docs-validation.yml
 b117d9182de9bfa0d776e9348afcaa0ff61432d56c35028724c0c82f2477bc8a  .gitignore
 62e1f7f9a795f4cbdcfa4e48a8741e283318a7ae95c5b719c09c1b04257cef06  AGENTS.md
 202b4aad9d6c76e80d5e5ac24da2a3570c89b244fcd3a57dbfaf2e571367c86c  benchmarks/README.md
@@ -23,7 +23,7 @@ dce78300cf5e2875df413c3e6c5e8ea707d81edb38c669316466f8f9d635360d  nuclear/xenon/
 7c9111cb0cf5f4b86169db73f445d79b17925861ad4f3dbbaa3d5995c50d230e  results/provenance/README.md
 c1c1b845d43f729191eafe77450553c84eb860f68e9c6a96c9c26d921c7d2d52  results/provenance/VV_VECTOR_CURRENT_ADDENDUM_2026-11-23.json
 e4440631767129f7d77e89b94e056a2af47c25b7e83d7f7b20334933f4c5d015  src/README.md
-97397647e4cfd5c99aaae41c4239767dc69c5641e41cbe9d43d3bb0821dc7231  tests/README.md
+97397647e4cfd5c99aaae41c42397647f656fe2cc101714d0d75dd1628aa3b29  tests/README.md
 8a0c8a5181bad29a4d9a38863f9148dce30a1313446ecc3c907d4ca1579d4265  theory/dark_matter_currents/README.md
 13c21a22840ea4d1f99051d93129b4c6970e344197194f6b719b5b000b498c4a  theory/kinematics/README.md
 a031632c92656905d70d460a6599dd84310858339c7946d6617297e92ad58388  theory/nuclear_currents/README.md
