@@ -1,7 +1,7 @@
 # SHA-256 checksums for repository research documents and numerical/source records.
 # Includes the initial bootstrap files and the 2026-11-23 universal-vector VV audit addendum.
 # This checksum list does not hash itself.
-676a4347fd5d3f2d10e195909331e34d5551a79056eb8b62514e8f067e002d82  .github/workflows/research-docs-validation.yml
+7139dafb962be1f6f4d0627754b8cf9fef18f554db2afca169a3f0ecbed38a03  .github/workflows/research-docs-validation.yml
 b117d9182de9bfa0d776e9348afcaa0ff61432d56c35028724c0c82f2477bc8a  .gitignore
 62e1f7f9a795f4cbdcfa4e48a8741e283318a7ae95c5b719c09c1b04257cef06  AGENTS.md
 202b4aad9d6c76e80d5e5ac24da2a3570c89b244fcd3a57dbfaf2e571367c86c  benchmarks/README.md
