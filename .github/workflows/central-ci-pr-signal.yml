@@ -1,0 +1,29 @@
+name: Central CI PR Signal
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".central-ci.json"
+      - "docs/standards-lock.yaml"
+      - "docs/standards-provenance/**"
+      - "docs/**/task_briefs/**"
+      - "research/**/provenance/**"
+      - "research/**/task_briefs/**"
+      - "**/run_manifest.json"
+      - "AGENTS.md"
+      - "results/provenance/**"
+      - "benchmarks/vv_recovery/**"
+      - "nuclear/afh/data/**"
+      - "schemas/**"
+      - "tools/validate_provenance.py"
+      - ".github/workflows/research-docs-validation.yml"
+      - ".github/workflows/standards-adoption-validation.yml"
+    types: [opened, synchronize, reopened, ready_for_review]
+permissions: {}
+jobs:
+  signal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 1
+    steps:
+      - name: Emit metadata-only PR signal
+        run: echo "Central CI trusted dispatcher will process this PR metadata."
