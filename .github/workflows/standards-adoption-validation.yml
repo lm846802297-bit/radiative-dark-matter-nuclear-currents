@@ -1,9 +1,7 @@
-name: Central standards and structured-result validation
+name: Local standards and structured-result fallback
 
 on:
   pull_request:
-    branches: [main]
-  push:
     branches: [main]
   workflow_dispatch:
 
@@ -12,6 +10,7 @@ permissions:
 
 jobs:
   standards-and-records:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)
     runs-on: ubuntu-latest
     steps:
       - name: Check out project
